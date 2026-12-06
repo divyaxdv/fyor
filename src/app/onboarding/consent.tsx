@@ -2,11 +2,13 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { router } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { PrimaryButton } from '@/components/PrimaryButton';
+import { useAuth } from '@/context/AuthContext';
 import { useOnboarding } from '@/context/OnboardingContext';
 import { colors, radii, spacing } from '@/constants/theme';
 
 export default function ConsentScreen() {
   const insets = useSafeAreaInsets();
+  const { user } = useAuth();
   const { emailConsent, setEmailConsent } = useOnboarding();
 
   return (
@@ -20,8 +22,8 @@ export default function ConsentScreen() {
 
       <View style={styles.card}>
         <Text style={styles.cardTitle}>What gets shared</Text>
-        <Text style={styles.cardBody}>• Your email, only after a mutual like</Text>
-        <Text style={styles.cardBody}>• Never shared on a one-sided like</Text>
+        <Text style={styles.cardBody}>• Your email ({user?.email ?? 'verified account email'})</Text>
+        <Text style={styles.cardBody}>• Only after a mutual like — never one-sided</Text>
         <Text style={styles.cardBody}>• You can report / unmatch later</Text>
       </View>
 

@@ -12,6 +12,7 @@ import {
   DMSans_500Medium,
   DMSans_700Bold,
 } from '@expo-google-fonts/dm-sans';
+import { AuthProvider } from '@/context/AuthContext';
 import { OnboardingProvider } from '@/context/OnboardingContext';
 import { colors } from '@/constants/theme';
 
@@ -34,22 +35,27 @@ export default function RootLayout() {
 
   return (
     <GestureHandlerRootView style={{ flex: 1 }}>
-      <OnboardingProvider>
-        <StatusBar style="dark" />
-        <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.paper } }}>
-          <Stack.Screen name="index" />
-          <Stack.Screen name="onboarding/type" />
-          <Stack.Screen name="onboarding/personality" />
-          <Stack.Screen name="onboarding/logistics" />
-          <Stack.Screen name="onboarding/photos" />
-          <Stack.Screen name="onboarding/consent" />
-          <Stack.Screen name="(tabs)" />
-          <Stack.Screen
-            name="match"
-            options={{ presentation: 'modal', animation: 'fade' }}
-          />
-        </Stack>
-      </OnboardingProvider>
+      <AuthProvider>
+        <OnboardingProvider>
+          <StatusBar style="dark" />
+          <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.paper } }}>
+            <Stack.Screen name="index" />
+            <Stack.Screen name="auth/login" />
+            <Stack.Screen name="auth/signup" />
+            <Stack.Screen name="auth/verify" />
+            <Stack.Screen name="onboarding/type" />
+            <Stack.Screen name="onboarding/personality" />
+            <Stack.Screen name="onboarding/logistics" />
+            <Stack.Screen name="onboarding/photos" />
+            <Stack.Screen name="onboarding/consent" />
+            <Stack.Screen name="(tabs)" />
+            <Stack.Screen
+              name="match"
+              options={{ presentation: 'modal', animation: 'fade' }}
+            />
+          </Stack>
+        </OnboardingProvider>
+      </AuthProvider>
     </GestureHandlerRootView>
   );
 }

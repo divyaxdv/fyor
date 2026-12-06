@@ -1,12 +1,35 @@
-import { StyleSheet, Text, View } from 'react-native';
+import { useEffect } from 'react';
+import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { router } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { PrimaryButton } from '@/components/PrimaryButton';
+import { useAuth } from '@/context/AuthContext';
 import { colors, spacing } from '@/constants/theme';
 
 export default function WelcomeScreen() {
   const insets = useSafeAreaInsets();
+  const { loading, session, isEmailVerified, configured } = useAuth();
+
+  useEffect(() => {
+    if (loading) return;
+    if (session && isEmailVerified) {
+      router.replace('/onboarding/type');
+    } else if (session && !isEmailVerified) {
+      router.replace({
+        pathname: '/auth/verify',
+        params: { email: session.user.email ?? '' },
+      });
+    }
+  }, [loading, session, isEmailVerified]);
+
+  if (loading) {
+    return (
+      <View style={styles.loading}>
+        <ActivityIndicator color={colors.ink} />
+      </View>
+    );
+  }
 
   return (
     <LinearGradient
@@ -22,14 +45,25 @@ export default function WelcomeScreen() {
           <Text style={styles.sub}>
             Swipe profiles. Match on lifestyle + logistics. Emails unlock when it’s mutual.
           </Text>
+          {!configured ? (
+            <Text style={styles.warn}>
+              Supabase keys missing — add EXPO_PUBLIC_SUPABASE_URL and
+              EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY to `.env.local`, then restart Expo.
+            </Text>
+          ) : null}
         </View>
 
         <View style={styles.actions}>
-          <PrimaryButton label="Get started" onPress={() => router.push('/onboarding/type')} />
           <PrimaryButton
-            label="I already have a vibe — skip to discover"
+            label="Create account"
+            disabled={!configured}
+            onPress={() => router.push('/auth/signup')}
+          />
+          <PrimaryButton
+            label="Log in"
             variant="ghost"
-            onPress={() => router.replace('/(tabs)/discover')}
+            disabled={!configured}
+            onPress={() => router.push('/auth/login')}
           />
         </View>
       </View>
@@ -38,6 +72,12 @@ export default function WelcomeScreen() {
 }
 
 const styles = StyleSheet.create({
+  loading: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: colors.paper,
+  },
   root: {
     flex: 1,
   },
@@ -68,6 +108,12 @@ const styles = StyleSheet.create({
     fontSize: 17,
     lineHeight: 26,
     color: colors.mute,
+  },
+  warn: {
+    fontFamily: 'DMSans_500Medium',
+    fontSize: 14,
+    lineHeight: 20,
+    color: colors.coral,
   },
   actions: {
     gap: spacing.sm,

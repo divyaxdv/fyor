@@ -1,11 +1,15 @@
 import { Image, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { router } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { PrimaryButton } from '@/components/PrimaryButton';
+import { useAuth } from '@/context/AuthContext';
 import { useOnboarding } from '@/context/OnboardingContext';
 import { colors, radii, spacing } from '@/constants/theme';
 
 export default function ProfileScreen() {
   const insets = useSafeAreaInsets();
-  const { seekerType, personality, logistics, photos, emailConsent } = useOnboarding();
+  const { user, isEmailVerified, signOut } = useAuth();
+  const { seekerType, personality, logistics, photos, emailConsent, reset } = useOnboarding();
 
   const name = typeof personality.name === 'string' ? personality.name : 'You';
   const work = typeof personality.work === 'string' ? personality.work : 'Add your work';
@@ -35,6 +39,14 @@ export default function ProfileScreen() {
             ? 'Looking to move in'
             : 'Type unset'}
       </Text>
+
+      <View style={styles.card}>
+        <Text style={styles.label}>Account email</Text>
+        <Text style={styles.value}>{user?.email ?? 'Not signed in'}</Text>
+        <Text style={styles.note}>
+          {isEmailVerified ? 'Verified — ready to share on mutual match.' : 'Not verified yet.'}
+        </Text>
+      </View>
 
       {photos.length > 0 ? (
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.photoRow}>
@@ -70,6 +82,17 @@ export default function ProfileScreen() {
         <Text style={styles.label}>Email share</Text>
         <Text style={styles.value}>{emailConsent ? 'Consented' : 'Not consented yet'}</Text>
       </View>
+
+      <PrimaryButton
+        label="Sign out"
+        variant="ghost"
+        onPress={() => {
+          void signOut().then(() => {
+            reset();
+            router.replace('/');
+          });
+        }}
+      />
     </ScrollView>
   );
 }
@@ -151,5 +174,11 @@ const styles = StyleSheet.create({
     fontSize: 20,
     color: colors.ink,
     lineHeight: 28,
+  },
+  note: {
+    fontFamily: 'DMSans_400Regular',
+    fontSize: 13,
+    color: colors.mute,
+    lineHeight: 18,
   },
 });

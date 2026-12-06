@@ -3,10 +3,12 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { PrimaryButton } from '@/components/PrimaryButton';
+import { useAuth } from '@/context/AuthContext';
 import { colors, radii, spacing } from '@/constants/theme';
 
 export default function MatchScreen() {
   const insets = useSafeAreaInsets();
+  const { user } = useAuth();
   const params = useLocalSearchParams<{
     name?: string;
     email?: string;
@@ -16,6 +18,7 @@ export default function MatchScreen() {
 
   const name = params.name ?? 'Someone';
   const email = params.email ?? 'email@example.com';
+  const yourEmail = user?.email ?? 'your verified email';
   const photo = params.photo;
   const city = params.city ?? '';
 
@@ -36,6 +39,8 @@ export default function MatchScreen() {
         <View style={styles.emailCard}>
           <Text style={styles.emailLabel}>Their email</Text>
           <Text style={styles.email}>{email}</Text>
+          <Text style={styles.emailLabel}>Your email</Text>
+          <Text style={styles.email}>{yourEmail}</Text>
           {city ? <Text style={styles.city}>{city}</Text> : null}
           <Text style={styles.consent}>
             You both verified consent to share emails on mutual like.

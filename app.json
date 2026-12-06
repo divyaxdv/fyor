@@ -16,7 +16,8 @@
         {
           "photosPermission": "fyor needs photo access so you can build your roommate profile."
         }
-      ]
+      ],
+      "expo-sqlite"
     ],
     "experiments": {
       "typedRoutes": true
