@@ -1,24 +1,60 @@
-import { StyleSheet, Text, View } from 'react-native';
+import { Image, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useOnboarding } from '@/context/OnboardingContext';
 import { colors, radii, spacing } from '@/constants/theme';
 
 export default function ProfileScreen() {
   const insets = useSafeAreaInsets();
-  const { seekerType, personality, logistics } = useOnboarding();
+  const { seekerType, personality, logistics, photos, emailConsent } = useOnboarding();
 
   const name = typeof personality.name === 'string' ? personality.name : 'You';
   const work = typeof personality.work === 'string' ? personality.work : 'Add your work';
-  const sunday = typeof personality.sunday === 'string' ? personality.sunday : 'Finish onboarding to set your Sunday quote.';
+  const sunday =
+    typeof personality.sunday === 'string'
+      ? personality.sunday
+      : 'Finish onboarding to set your Sunday quote.';
   const city = typeof logistics.city === 'string' ? logistics.city : 'City TBD';
 
   return (
-    <View style={[styles.root, { paddingTop: insets.top + 16, paddingBottom: insets.bottom + 20 }]}>
+    <ScrollView
+      style={styles.root}
+      contentContainerStyle={{
+        paddingTop: insets.top + 16,
+        paddingBottom: insets.bottom + 28,
+        paddingHorizontal: spacing.lg,
+        gap: spacing.md,
+      }}
+    >
       <Text style={styles.brand}>fyor</Text>
       <Text style={styles.title}>{name}</Text>
       <Text style={styles.meta}>
-        {work} · {seekerType === 'has_place' ? 'Has a place' : seekerType === 'looking' ? 'Looking to move in' : 'Type unset'}
+        {work} ·{' '}
+        {seekerType === 'has_place'
+          ? 'Has a place'
+          : seekerType === 'looking'
+            ? 'Looking to move in'
+            : 'Type unset'}
       </Text>
+
+      {photos.length > 0 ? (
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.photoRow}>
+          {photos.map((uri, index) => (
+            <View key={uri} style={styles.photoWrap}>
+              <Image source={{ uri }} style={styles.photo} />
+              {index === 0 ? (
+                <View style={styles.coverBadge}>
+                  <Text style={styles.coverBadgeText}>Cover</Text>
+                </View>
+              ) : null}
+            </View>
+          ))}
+        </ScrollView>
+      ) : (
+        <View style={styles.card}>
+          <Text style={styles.label}>Photos</Text>
+          <Text style={styles.value}>None yet — finish onboarding to add some.</Text>
+        </View>
+      )}
 
       <View style={styles.card}>
         <Text style={styles.label}>Looking in</Text>
@@ -30,10 +66,11 @@ export default function ProfileScreen() {
         <Text style={styles.quote}>“{sunday}”</Text>
       </View>
 
-      <Text style={styles.note}>
-        Profile editing and photo upload land next. For now this mirrors what you answered in onboarding.
-      </Text>
-    </View>
+      <View style={styles.card}>
+        <Text style={styles.label}>Email share</Text>
+        <Text style={styles.value}>{emailConsent ? 'Consented' : 'Not consented yet'}</Text>
+      </View>
+    </ScrollView>
   );
 }
 
@@ -41,8 +78,6 @@ const styles = StyleSheet.create({
   root: {
     flex: 1,
     backgroundColor: colors.paper,
-    paddingHorizontal: spacing.lg,
-    gap: spacing.md,
   },
   brand: {
     fontFamily: 'Syne_800ExtraBold',
@@ -61,6 +96,35 @@ const styles = StyleSheet.create({
     fontSize: 15,
     color: colors.mute,
     marginTop: -4,
+  },
+  photoRow: {
+    gap: 10,
+    paddingVertical: 4,
+  },
+  photoWrap: {
+    width: 120,
+    height: 160,
+    borderRadius: radii.md,
+    overflow: 'hidden',
+    backgroundColor: colors.inkSoft,
+  },
+  photo: {
+    width: '100%',
+    height: '100%',
+  },
+  coverBadge: {
+    position: 'absolute',
+    left: 8,
+    bottom: 8,
+    backgroundColor: colors.citrus,
+    borderRadius: radii.pill,
+    paddingHorizontal: 8,
+    paddingVertical: 3,
+  },
+  coverBadgeText: {
+    fontFamily: 'DMSans_700Bold',
+    fontSize: 10,
+    color: colors.ink,
   },
   card: {
     backgroundColor: colors.white,
@@ -87,12 +151,5 @@ const styles = StyleSheet.create({
     fontSize: 20,
     color: colors.ink,
     lineHeight: 28,
-  },
-  note: {
-    fontFamily: 'DMSans_400Regular',
-    fontSize: 14,
-    color: colors.mute,
-    lineHeight: 22,
-    marginTop: spacing.sm,
   },
 });

@@ -1,4 +1,3 @@
-import { useEffect } from 'react';
 import { ActivityIndicator, View } from 'react-native';
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
@@ -25,10 +24,6 @@ export default function RootLayout() {
     DMSans_700Bold,
   });
 
-  useEffect(() => {
-    // Fonts gate the first paint so type doesn't jump.
-  }, [loaded]);
-
   if (!loaded) {
     return (
       <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.paper }}>
@@ -46,6 +41,8 @@ export default function RootLayout() {
           <Stack.Screen name="onboarding/type" />
           <Stack.Screen name="onboarding/personality" />
           <Stack.Screen name="onboarding/logistics" />
+          <Stack.Screen name="onboarding/photos" />
+          <Stack.Screen name="onboarding/consent" />
           <Stack.Screen name="(tabs)" />
           <Stack.Screen
             name="match"

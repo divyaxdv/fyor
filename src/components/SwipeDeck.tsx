@@ -1,5 +1,5 @@
 import { useCallback, useState } from 'react';
-import { Dimensions, StyleSheet, Text, View } from 'react-native';
+import { Dimensions, Pressable, StyleSheet, Text, View } from 'react-native';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import Animated, {
   Extrapolation,
@@ -48,6 +48,16 @@ export function SwipeDeck({ profiles, onMatch }: Props) {
       setIndex((value) => value + 1);
     },
     [index, onMatch, profiles, translateX, translateY],
+  );
+
+  const fling = useCallback(
+    (liked: boolean) => {
+      const target = liked ? SCREEN_WIDTH * 1.2 : -SCREEN_WIDTH * 1.2;
+      translateX.value = withTiming(target, { duration: 220 }, () => {
+        runOnJS(advance)(liked);
+      });
+    },
+    [advance, translateX],
   );
 
   const pan = Gesture.Pan()
@@ -107,33 +117,52 @@ export function SwipeDeck({ profiles, onMatch }: Props) {
   }
 
   return (
-    <View style={styles.deck}>
-      {next ? (
-        <View style={[styles.cardWrap, styles.nextCard]}>
-          <ProfileCard profile={next} />
-        </View>
-      ) : null}
+    <View style={styles.root}>
+      <View style={styles.deck}>
+        {next ? (
+          <View style={[styles.cardWrap, styles.nextCard]}>
+            <ProfileCard profile={next} />
+          </View>
+        ) : null}
 
-      <GestureDetector gesture={pan}>
-        <Animated.View style={[styles.cardWrap, cardStyle]}>
-          <ProfileCard profile={current} />
-          <Animated.View style={[styles.stamp, styles.likeStamp, likeStyle]}>
-            <Text style={styles.likeText}>LIKE</Text>
+        <GestureDetector gesture={pan}>
+          <Animated.View style={[styles.cardWrap, cardStyle]}>
+            <ProfileCard profile={current} />
+            <Animated.View style={[styles.stamp, styles.likeStamp, likeStyle]}>
+              <Text style={styles.likeText}>LIKE</Text>
+            </Animated.View>
+            <Animated.View style={[styles.stamp, styles.nopeStamp, nopeStyle]}>
+              <Text style={styles.nopeText}>PASS</Text>
+            </Animated.View>
           </Animated.View>
-          <Animated.View style={[styles.stamp, styles.nopeStamp, nopeStyle]}>
-            <Text style={styles.nopeText}>PASS</Text>
-          </Animated.View>
-        </Animated.View>
-      </GestureDetector>
+        </GestureDetector>
+      </View>
+
+      <View style={styles.actions}>
+        <Pressable
+          onPress={() => fling(false)}
+          style={({ pressed }) => [styles.actionBtn, styles.passBtn, pressed && styles.pressed]}
+        >
+          <Text style={styles.passLabel}>Pass</Text>
+        </Pressable>
+        <Pressable
+          onPress={() => fling(true)}
+          style={({ pressed }) => [styles.actionBtn, styles.likeBtn, pressed && styles.pressed]}
+        >
+          <Text style={styles.likeLabel}>Like</Text>
+        </Pressable>
+      </View>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
+  root: {
+    flex: 1,
+  },
   deck: {
     flex: 1,
     marginHorizontal: spacing.md,
-    marginBottom: spacing.md,
   },
   cardWrap: {
     ...StyleSheet.absoluteFill,
@@ -169,6 +198,44 @@ const styles = StyleSheet.create({
     fontFamily: 'Syne_800ExtraBold',
     fontSize: 28,
     color: colors.coral,
+  },
+  actions: {
+    flexDirection: 'row',
+    justifyContent: 'center',
+    gap: spacing.md,
+    paddingHorizontal: spacing.lg,
+    paddingTop: spacing.sm,
+    paddingBottom: spacing.md,
+  },
+  actionBtn: {
+    minWidth: 120,
+    minHeight: 56,
+    borderRadius: radii.pill,
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingHorizontal: spacing.lg,
+  },
+  passBtn: {
+    backgroundColor: colors.white,
+    borderWidth: 1.5,
+    borderColor: colors.coral,
+  },
+  likeBtn: {
+    backgroundColor: colors.citrus,
+  },
+  passLabel: {
+    fontFamily: 'Syne_700Bold',
+    fontSize: 16,
+    color: colors.coral,
+  },
+  likeLabel: {
+    fontFamily: 'Syne_700Bold',
+    fontSize: 16,
+    color: colors.ink,
+  },
+  pressed: {
+    opacity: 0.88,
+    transform: [{ scale: 0.97 }],
   },
   empty: {
     flex: 1,

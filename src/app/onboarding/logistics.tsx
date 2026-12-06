@@ -28,7 +28,7 @@ export default function LogisticsScreen() {
       setIndex((current) => current + 1);
       return;
     }
-    router.replace('/(tabs)/discover');
+    router.push('/onboarding/photos');
   };
 
   return (
@@ -54,7 +54,7 @@ export default function LogisticsScreen() {
       </View>
 
       <PrimaryButton
-        label={index === questions.length - 1 ? 'Start swiping' : 'Continue'}
+        label={index === questions.length - 1 ? 'Next: photos' : 'Continue'}
         disabled={!canContinue}
         onPress={onNext}
       />
