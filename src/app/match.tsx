@@ -49,6 +49,12 @@ export default function MatchScreen() {
 
         <View style={styles.actions}>
           <PrimaryButton label="Keep swiping" onPress={() => router.back()} />
+          <PrimaryButton
+            label="View matches"
+            variant="dark"
+            onPress={() => router.replace('/(tabs)/matches')}
+            style={{ marginTop: spacing.sm }}
+          />
         </View>
       </View>
     </LinearGradient>

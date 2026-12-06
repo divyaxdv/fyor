@@ -1,4 +1,4 @@
-import { useCallback, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { Dimensions, Pressable, StyleSheet, Text, View } from 'react-native';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import Animated, {
@@ -24,16 +24,22 @@ type Props = {
 };
 
 export function SwipeDeck({ profiles, onMatch }: Props) {
-  const [index, setIndex] = useState(0);
+  const [queue, setQueue] = useState(profiles);
   const translateX = useSharedValue(0);
   const translateY = useSharedValue(0);
 
-  const current = profiles[index];
-  const next = profiles[index + 1];
+  useEffect(() => {
+    setQueue(profiles);
+    translateX.value = 0;
+    translateY.value = 0;
+  }, [profiles, translateX, translateY]);
+
+  const current = queue[0];
+  const next = queue[1];
 
   const advance = useCallback(
     (liked: boolean) => {
-      const profile = profiles[index];
+      const profile = queue[0];
       if (!profile) return;
 
       if (liked) {
@@ -45,9 +51,9 @@ export function SwipeDeck({ profiles, onMatch }: Props) {
 
       translateX.value = 0;
       translateY.value = 0;
-      setIndex((value) => value + 1);
+      setQueue((prev) => prev.slice(1));
     },
-    [index, onMatch, profiles, translateX, translateY],
+    [onMatch, queue, translateX, translateY],
   );
 
   const fling = useCallback(

@@ -1,12 +1,22 @@
+import { useMemo } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { router } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { SwipeDeck } from '@/components/SwipeDeck';
+import { useMatches } from '@/context/MatchesContext';
 import { mockProfiles } from '@/data/mockProfiles';
 import { colors, spacing } from '@/constants/theme';
 
 export default function DiscoverScreen() {
   const insets = useSafeAreaInsets();
+  const { addMatch, blockedIds } = useMatches();
+
+  // Only hard-exclude reported/blocked profiles from the deck source.
+  // Matched people are removed by SwipeDeck's local queue after a like.
+  const feed = useMemo(
+    () => mockProfiles.filter((profile) => !blockedIds.includes(profile.id)),
+    [blockedIds],
+  );
 
   return (
     <View style={[styles.root, { paddingTop: insets.top + 8 }]}>
@@ -16,8 +26,9 @@ export default function DiscoverScreen() {
       </View>
 
       <SwipeDeck
-        profiles={mockProfiles}
+        profiles={feed}
         onMatch={(profile) => {
+          addMatch(profile);
           router.push({
             pathname: '/match',
             params: {

@@ -3,12 +3,14 @@ import { router } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { PrimaryButton } from '@/components/PrimaryButton';
 import { useAuth } from '@/context/AuthContext';
+import { useMatches } from '@/context/MatchesContext';
 import { useOnboarding } from '@/context/OnboardingContext';
 import { colors, radii, spacing } from '@/constants/theme';
 
 export default function ProfileScreen() {
   const insets = useSafeAreaInsets();
   const { user, isEmailVerified, signOut } = useAuth();
+  const { reset: resetMatches } = useMatches();
   const { seekerType, personality, logistics, photos, emailConsent, reset } = useOnboarding();
 
   const name = typeof personality.name === 'string' ? personality.name : 'You';
@@ -89,6 +91,7 @@ export default function ProfileScreen() {
         onPress={() => {
           void signOut().then(() => {
             reset();
+            resetMatches();
             router.replace('/');
           });
         }}
