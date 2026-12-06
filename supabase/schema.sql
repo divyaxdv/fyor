@@ -32,4 +32,8 @@ create policy "Users can update own profile"
   using (auth.uid() = id)
   with check (auth.uid() = id);
 
--- Later: add a policy for reading other profiles in the discover feed.
+-- Discover can read other completed profiles (emails stay app-gated until match).
+create policy "Authenticated users can browse profiles"
+  on public.profiles for select
+  to authenticated
+  using (email_consent = true);

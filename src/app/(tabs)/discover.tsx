@@ -4,25 +4,36 @@ import { router } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { SwipeDeck } from '@/components/SwipeDeck';
 import { useMatches } from '@/context/MatchesContext';
+import { useOnboarding } from '@/context/OnboardingContext';
 import { mockProfiles } from '@/data/mockProfiles';
+import { recommendProfiles, recoSummary } from '@/lib/recommendations';
 import { colors, spacing } from '@/constants/theme';
 
 export default function DiscoverScreen() {
   const insets = useSafeAreaInsets();
   const { addMatch, blockedIds } = useMatches();
+  const { seekerType, logistics } = useOnboarding();
 
-  // Only hard-exclude reported/blocked profiles from the deck source.
-  // Matched people are removed by SwipeDeck's local queue after a like.
   const feed = useMemo(
-    () => mockProfiles.filter((profile) => !blockedIds.includes(profile.id)),
-    [blockedIds],
+    () =>
+      recommendProfiles(mockProfiles, {
+        seekerType,
+        logistics,
+        blockedIds,
+      }),
+    [seekerType, logistics, blockedIds],
   );
+
+  const summary = recoSummary({ seekerType, logistics });
 
   return (
     <View style={[styles.root, { paddingTop: insets.top + 8 }]}>
       <View style={styles.header}>
         <Text style={styles.brand}>fyor</Text>
-        <Text style={styles.hint}>Swipe right to like · left to pass</Text>
+        <Text style={styles.hint}>Showing {summary}</Text>
+        <Text style={styles.hintSecondary}>
+          {feed.length} profile{feed.length === 1 ? '' : 's'} · swipe right to like
+        </Text>
       </View>
 
       <SwipeDeck
@@ -61,8 +72,13 @@ const styles = StyleSheet.create({
     letterSpacing: -1,
   },
   hint: {
-    fontFamily: 'DMSans_400Regular',
+    fontFamily: 'DMSans_500Medium',
     fontSize: 13,
+    color: colors.ink,
+  },
+  hintSecondary: {
+    fontFamily: 'DMSans_400Regular',
+    fontSize: 12,
     color: colors.mute,
   },
 });

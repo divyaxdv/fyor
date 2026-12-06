@@ -1,15 +1,52 @@
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { useState } from 'react';
+import { Alert, Pressable, StyleSheet, Text, View } from 'react-native';
 import { router } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { PrimaryButton } from '@/components/PrimaryButton';
 import { useAuth } from '@/context/AuthContext';
 import { useOnboarding } from '@/context/OnboardingContext';
+import { upsertMyProfile } from '@/lib/profiles';
 import { colors, radii, spacing } from '@/constants/theme';
 
 export default function ConsentScreen() {
   const insets = useSafeAreaInsets();
-  const { user } = useAuth();
-  const { emailConsent, setEmailConsent } = useOnboarding();
+  const { user, configured } = useAuth();
+  const {
+    emailConsent,
+    setEmailConsent,
+    seekerType,
+    personality,
+    logistics,
+    photos,
+  } = useOnboarding();
+  const [saving, setSaving] = useState(false);
+
+  const startSwiping = async () => {
+    if (!emailConsent) return;
+    setSaving(true);
+
+    if (configured && user?.id && user.email) {
+      const result = await upsertMyProfile({
+        userId: user.id,
+        email: user.email,
+        seekerType,
+        personality,
+        logistics,
+        photos,
+        emailConsent,
+      });
+
+      if (result.error) {
+        Alert.alert(
+          'Profile not saved yet',
+          `${result.error}\n\nYou can still swipe. Run supabase/schema.sql in your project if the profiles table is missing.`,
+        );
+      }
+    }
+
+    setSaving(false);
+    router.replace('/(tabs)/discover');
+  };
 
   return (
     <View style={[styles.root, { paddingTop: insets.top + 16, paddingBottom: insets.bottom + 20 }]}>
@@ -42,9 +79,9 @@ export default function ConsentScreen() {
       <View style={styles.spacer} />
 
       <PrimaryButton
-        label="Start swiping"
-        disabled={!emailConsent}
-        onPress={() => router.replace('/(tabs)/discover')}
+        label={saving ? 'Saving…' : 'Start swiping'}
+        disabled={!emailConsent || saving}
+        onPress={() => void startSwiping()}
       />
     </View>
   );
